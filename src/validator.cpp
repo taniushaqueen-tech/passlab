@@ -377,23 +377,22 @@ std::string plural(long long n, const char* one, const char* many) {
     return r + many;
 }
 
+// Durate afișate simplu și clar: secunde, minute, ore (până la ~200), zile, luni, ani.
+// Peste 100 de ani nu mai are sens o cifră exactă, deci se afișează „peste 100 de ani”.
 std::string formatDuration(double s) {
-    if (s < 1) return "instantaneu";
+    if (s < 1) return "sub o secundă";
     if (s < 59.5) return plural(std::llround(s), "secundă", "secunde");
     const double m = s / 60;
-    if (m < 59.5) return plural(std::llround(m), "minut", "minute");
+    if (m < 119.5) return plural(std::llround(m), "minut", "minute");
     const double h = m / 60;
-    if (h < 23.5) return plural(std::llround(h), "oră", "ore");
+    if (h < 200) return plural(std::llround(h), "oră", "ore");
     const double d = h / 24;
-    if (d < 30.5) return plural(std::llround(d), "zi", "zile");
+    if (d < 90) return plural(std::llround(d), "zi", "zile");
     const double mo = d / 30.44;
-    if (mo < 11.5) return plural(std::llround(mo), "lună", "luni");
+    if (mo < 23.5) return plural(std::llround(mo), "lună", "luni");
     const double y = d / 365.25;
-    if (y < 999.5) return plural(std::llround(y), "an", "ani");
-    if (y < 9.995e5) return "aprox. " + plural(std::llround(y / 1e3), "mie", "mii") + " de ani";
-    if (y < 9.995e8) return "aprox. " + plural(std::llround(y / 1e6), "milion", "milioane") + " de ani";
-    if (y < 1.38e10) return "aprox. " + plural(std::llround(y / 1e9), "miliard", "miliarde") + " de ani";
-    return "mai mult decât vârsta universului";
+    if (y < 99.5) return plural(std::llround(y), "an", "ani");
+    return "peste 100 de ani";
 }
 
 // Timp MEDIU: un atacator găsește parola, în medie, după jumătate din încercări (deci -1 bit).

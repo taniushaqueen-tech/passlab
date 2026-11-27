@@ -10,16 +10,16 @@
 </head>
 <body>
 
-  <!-- Fundal: spirale Fibonacci din mărgele, pe stânga și pe dreapta -->
+  <!-- Fundal: spirale Fibonacci (pătrate 1, 1, 2, 3, 5, 8 ... și spirala de aur) -->
   <div class="bg-art" aria-hidden="true">
-    <img class="art l1" src="/art/spiral-a.svg" alt="" width="620" height="620">
-    <img class="art r1 flip" src="/art/spiral-c.svg" alt="" width="620" height="620" loading="lazy">
-    <img class="art l2" src="/art/spiral-d.svg" alt="" width="560" height="560" loading="lazy">
-    <img class="art r2" src="/art/spiral-b.svg" alt="" width="600" height="600" loading="lazy">
-    <img class="art l3 flip" src="/art/spiral-c.svg" alt="" width="640" height="640" loading="lazy">
-    <img class="art r3 turn" src="/art/spiral-a.svg" alt="" width="660" height="660" loading="lazy">
-    <img class="art l4 turn2" src="/art/spiral-b.svg" alt="" width="560" height="560" loading="lazy">
-    <img class="art r4 flip" src="/art/spiral-d.svg" alt="" width="560" height="560" loading="lazy">
+    <img class="art l1" src="/art/fib-a.svg" alt="" width="640" height="640">
+    <img class="art r1" src="/art/fib-b.svg" alt="" width="640" height="640" loading="lazy">
+    <img class="art l2" src="/art/fib-d.svg" alt="" width="600" height="600" loading="lazy">
+    <img class="art r2" src="/art/fib-c.svg" alt="" width="640" height="640" loading="lazy">
+    <img class="art l3" src="/art/fib-b.svg" alt="" width="620" height="620" loading="lazy">
+    <img class="art r3" src="/art/fib-a.svg" alt="" width="620" height="620" loading="lazy">
+    <img class="art l4" src="/art/fib-c.svg" alt="" width="600" height="600" loading="lazy">
+    <img class="art r4" src="/art/fib-d.svg" alt="" width="600" height="600" loading="lazy">
   </div>
 
   <!-- Pictograme reutilizabile -->
@@ -49,12 +49,11 @@
     </defs>
   </svg>
 
-  <a class="skip" href="#algorithms">Sari la conținut</a>
+  <a class="skip" href="#validator">Sari la conținut</a>
 
   <nav class="topbar" aria-label="Navigare principală">
     <a class="brand" href="#top"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>PassLab</a>
     <ul>
-      <li><a href="#algorithms">Algoritmi</a></li>
       <li><a href="#generator">Generare</a></li>
       <li><a href="#validator">Testare</a></li>
       <li><a href="#hashing">Hashing</a></li>
@@ -64,7 +63,7 @@
   <header class="hero" id="top">
     <div class="hero-text">
       <h1>Cât de greu se sparge parola ta?</h1>
-      <p class="lead">Scrie o parolă și vezi cât rezistă unui atacator. Dacă nu e destul de bună, primești variante ajustate. Totul este calculat de algoritmi scriși în C++.</p>
+      <p class="lead">Scrie o parolă și vezi în cât timp ar putea fi spartă. Dacă nu e destul de bună, primești variante mai sigure, construite pe baza ei.</p>
       <div class="cta">
         <a class="btn primary" href="#validator">Testează-ți parola</a>
         <a class="btn ghost" href="#generator">Generează una</a>
@@ -72,7 +71,9 @@
       <p class="notice">Proiect educațional: nu introduce parolele tale reale. Serverul nu stochează și nu înregistrează parolele.</p>
     </div>
 
-    <!-- Ilustrație: lacăt cu cheie și trasee de circuit -->
+    <!-- Ilustrație: lacăt cu cheie, peste o spirală Fibonacci -->
+    <div class="hero-visual">
+    <img class="hero-fib" src="/art/fib-a.svg" alt="" aria-hidden="true">
     <svg class="hero-art" viewBox="0 0 440 420" role="img" aria-label="Lacăt închis și o cheie, înconjurate de trasee de circuit electronic">
       <defs>
         <radialGradient id="glow" cx="50%" cy="50%" r="50%">
@@ -144,41 +145,10 @@
         <path d="M-11 4l8 8 15-17" fill="none" stroke="#5ee6b0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </svg>
+    </div>
   </header>
 
   <main>
-    <!-- ================= ALGORITMI (sus, ca să se vadă de la început) ================= -->
-    <section class="panel" id="algorithms" aria-labelledby="h-alg">
-      <h2 id="h-alg"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>Algoritmii din spatele site-ului</h2>
-      <p class="muted intro">Fiecare etapă folosește algoritmi aleși pentru problema ei. Sub fiecare este indicat locul din cod unde rulează.</p>
-      <div class="algo-grid">
-        <article class="algo">
-          <h3>Generare</h3>
-          <ul>
-            <li><strong>CSPRNG + eșantionare prin respingere.</strong> Caractere aleatoare criptografic sigure, fără bias. <code>generator.cpp · secureRandomBelow()</code></li>
-            <li><strong>Metoda greedy.</strong> Întâi câte un caracter din fiecare clasă, apoi fiecare poziție primește local un caracter admisibil. <code>generator.cpp · generatePassword()</code></li>
-          </ul>
-        </article>
-        <article class="algo">
-          <h3>Validare</h3>
-          <ul>
-            <li><strong>Entropie Shannon.</strong> Măsoară cât de diversă este distribuția caracterelor. <code>validator.cpp · analyzePassword()</code></li>
-            <li><strong>Programare dinamică.</strong> Găsește descompunerea parolei cu cel mai mic număr de încercări, ca un atacator. <code>validator.cpp · vectorul best[]</code></li>
-            <li><strong>Floyd–Warshall.</strong> Distanțe între toate tastele QWERTY, pentru a prinde mersul pe taste vecine. <code>validator.cpp · Keyboard, findKeyboardWalks()</code></li>
-            <li><strong>Fibonacci.</strong> Detectează șiruri numerice precum 11235813. <code>validator.cpp · findFibonacci()</code></li>
-          </ul>
-        </article>
-        <article class="algo">
-          <h3>Îmbunătățire și hashing</h3>
-          <ul>
-            <li><strong>Greedy pe parola ta.</strong> Alege, pas cu pas, modificarea care o întărește cel mai mult. <code>improver.cpp · improvePassword()</code></li>
-            <li><strong>scrypt + salt aleator.</strong> Hash lent și intensiv în memorie; același text dă hash-uri diferite. <code>hasher.cpp · hashPassword()</code></li>
-            <li><strong>Comparare în timp constant.</strong> Verificarea nu dezvăluie nimic prin durată. <code>hasher.cpp · verifyPassword()</code></li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
     <!-- ================= 1. GENERATOR ================= -->
     <section class="panel" id="generator" aria-labelledby="h-gen">
       <h2 id="h-gen"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg>Generare parolă</h2>
@@ -234,13 +204,13 @@
       </dl>
       <p class="muted small">Atacatorul încearcă întâi tiparele comune. Timpul afișat este cel mediu: parola se găsește, în medie, după jumătate din încercări.</p>
 
-      <h3>Măsurători</h3>
+      <h3>Detalii</h3>
       <dl id="val-stats" class="stats">
         <dt>Lungime</dt><dd id="st-length">—</dd>
         <dt>Alfabet estimat</dt><dd id="st-pool">—</dd>
         <dt>Entropie de alfabet</dt><dd id="st-pool-bits">—</dd>
         <dt>Entropie Shannon</dt><dd id="st-shannon">—</dd>
-        <dt>Complexitate reală (DP)</dt><dd id="st-guess">—</dd>
+        <dt>Complexitate estimată</dt><dd id="st-guess">—</dd>
       </dl>
 
       <h3>Criterii</h3>
@@ -249,7 +219,7 @@
       <h3>Recomandări</h3>
       <ul id="val-suggestions"></ul>
 
-      <h3>Cum a „văzut” algoritmul parola</h3>
+      <h3>Ce tipare a găsit în parolă</h3>
       <div class="table-wrap">
         <table class="path">
           <thead><tr><th>Segment</th><th>Tipar</th><th>Biți</th></tr></thead>

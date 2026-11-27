@@ -24,6 +24,7 @@ PORT=9000 ./passlab  # alt port
 | Validare | **Programare dinamică** | `best[k]` = costul minim (în log2 de încercări) de a acoperi primele k caractere, ca un atacator care alege cea mai ieftină descompunere în tipare |
 | Validare | **Floyd–Warshall** | Distanțe între toate perechile de taste QWERTY; taste la distanță 1 = vecine → detectează `qwerty`, `asdf`, `1qaz` |
 | Validare | **Fibonacci** | Detectează șiruri numerice ca `11235813` |
+| Îmbunătățire | **Metoda greedy** (`src/improver.cpp`) | Pornește de la parola utilizatorului și, la fiecare pas, păstrează definitiv cea mai bună dintre mai multe mutări candidate (inserare simbol/cifră/literă, inversare mare/mică, înlocuire), evaluate cu validatorul; pozițiile din interiorul tiparelor previzibile sunt preferate |
 | Hashing | **scrypt** (OpenSSL) + salt aleator de 16 octeți | Hash lent și intensiv în memorie (aceeași familie de idei ca Argon2); comparare în timp constant |
 
 Nu au fost folosiți Kruskal, Prim, Dijkstra și Simplex: nu au o problemă naturală în acest context
@@ -35,6 +36,7 @@ Nu au fost folosiți Kruskal, Prim, Dijkstra și Simplex: nu au o problemă natu
 |---|---|---|
 | POST | `/api/generate` | `{length, lower, upper, digits, symbols, excludeAmbiguous}` |
 | POST | `/api/validate` | `{password}` |
+| POST | `/api/improve` | `{password}` – variante ajustate, mai puternice |
 | POST | `/api/hash` | `{password}` |
 | POST | `/api/verify` | `{password, hash}` |
 | GET | `/api/health` | – |

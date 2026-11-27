@@ -1,6 +1,6 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++20 -O2 -Wall -Wextra -pthread
-SRC      := src/main.cpp src/generator.cpp src/validator.cpp src/hasher.cpp
+SRC      := src/main.cpp src/generator.cpp src/validator.cpp src/hasher.cpp src/improver.cpp
 HDR      := $(wildcard src/*.hpp)
 
 passlab: $(SRC) $(HDR)

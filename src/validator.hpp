@@ -30,9 +30,11 @@ struct Analysis {
     double entropyPool = 0;     // lungime * log2(alfabet)
     double entropyShannon = 0;  // H(parolă) * lungime
     double guessBits = 0;       // log2(încercări) pe descompunerea optimă (DP)
-    std::string crackOnline;    // atac online limitat (~10 încercări/s)
-    std::string crackSlowHash;  // hash lent offline (~10^4 încercări/s)
-    std::string crackFastHash;  // hash rapid offline, GPU (~10^10 încercări/s)
+    // Timpi MEDII de ghicire (jumătate din încercări), în 4 scenarii:
+    std::string crackThrottled;  // atac online cu limitare/blocare (~100 încercări/oră)
+    std::string crackOnline;     // atac online fără limitare (~10 încercări/s)
+    std::string crackSlowHash;   // bază de date furată, hash lent bcrypt/scrypt (~10^4 încercări/s)
+    std::string crackFastHash;   // bază de date furată, hash rapid MD5/SHA, GPU (~10^10 încercări/s)
     std::vector<Criterion> criteria;
     std::vector<std::string> suggestions;
     std::vector<Segment> path;  // descompunerea optimă

@@ -4,6 +4,7 @@
 //   GET  /api/health        -> verificare stare
 //   POST /api/generate      -> {length, lower, upper, digits, symbols, excludeAmbiguous}
 //   POST /api/validate      -> {password}
+//   POST /api/improve       -> {password}   (variante ajustate, mai puternice)
 //   POST /api/hash          -> {password}
 //   POST /api/verify        -> {password, hash}
 //
@@ -30,6 +31,7 @@
 
 #include "generator.hpp"
 #include "hasher.hpp"
+#include "improver.hpp"
 #include "json.hpp"
 #include "utf8.hpp"
 #include "validator.hpp"
@@ -207,7 +209,7 @@ std::string analysisToJson(const Analysis& a) {
     j += ",\"entropyPool\":" + json::num(a.entropyPool, 1);
     j += ",\"entropyShannon\":" + json::num(a.entropyShannon, 1);
     j += ",\"guessBits\":" + json::num(a.guessBits, 1);
-    j += ",\"crackTimes\":{\"online\":" + json::str(a.crackOnline) +
+    j += ",\"crackTimes\":{\"throttled\":" + json::str(a.crackThrottled) + ",\"online\":" + json::str(a.crackOnline) +
          ",\"slowHash\":" + json::str(a.crackSlowHash) + ",\"fastHash\":" + json::str(a.crackFastHash) + "}";
     j += ",\"criteria\":[";
     for (size_t i = 0; i < a.criteria.size(); ++i) {
@@ -230,13 +232,36 @@ std::string analysisToJson(const Analysis& a) {
     return j;
 }
 
+std::string improveToJson(const ImproveResult& r) {
+    std::string j = "{\"message\":" + json::str(r.message) + ",\"variants\":[";
+    for (size_t i = 0; i < r.variants.size(); ++i) {
+        const ImproveVariant& v = r.variants[i];
+        if (i) j += ",";
+        j += "{\"label\":" + json::str(v.label) + ",\"password\":" + json::str(v.password) +
+             ",\"score\":" + std::to_string(v.score) + ",\"scoreLabel\":" + json::str(v.scoreLabel) +
+             ",\"bits\":" + json::num(v.bits, 1) + ",\"parts\":[";
+        for (size_t k = 0; k < v.parts.size(); ++k) {
+            if (k) j += ",";
+            j += "{\"t\":" + json::str(v.parts[k].first) + ",\"c\":" + json::boolean(v.parts[k].second) + "}";
+        }
+        j += "],\"changes\":[";
+        for (size_t k = 0; k < v.changes.size(); ++k) {
+            if (k) j += ",";
+            j += json::str(v.changes[k]);
+        }
+        j += "]}";
+    }
+    j += "]}";
+    return j;
+}
+
 void handleApi(int fd, const Request& req) {
     if (req.path == "/api/health") {
         respondJson(fd, 200, "{\"status\":\"ok\"}");
         return;
     }
-    const bool known = req.path == "/api/generate" || req.path == "/api/validate" || req.path == "/api/hash" ||
-                       req.path == "/api/verify";
+    const bool known = req.path == "/api/generate" || req.path == "/api/validate" || req.path == "/api/improve" ||
+                       req.path == "/api/hash" || req.path == "/api/verify";
     if (!known) {
         respondError(fd, 404, "Endpoint inexistent.");
         return;
@@ -284,6 +309,10 @@ void handleApi(int fd, const Request& req) {
 
         if (req.path == "/api/validate") {
             respondJson(fd, 200, analysisToJson(analyzePassword(password)));
+            return;
+        }
+        if (req.path == "/api/improve") {
+            respondJson(fd, 200, improveToJson(improvePassword(password)));
             return;
         }
         if (password.empty()) {

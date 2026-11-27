@@ -101,6 +101,7 @@ async function validateNow() {
     setText('st-pool-bits', a.length ? `${a.entropyPool} biți` : '—');
     setText('st-shannon', a.length ? `${a.entropyShannon} biți` : '—');
     setText('st-guess', a.length ? `${a.guessBits} biți (≈ 2^${Math.round(a.guessBits)} încercări)` : '—');
+    setText('ct-throttled', a.length ? a.crackTimes.throttled : '—');
     setText('ct-online', a.length ? a.crackTimes.online : '—');
     setText('ct-slow', a.length ? a.crackTimes.slowHash : '—');
     setText('ct-fast', a.length ? a.crackTimes.fastHash : '—');
@@ -125,9 +126,91 @@ async function validateNow() {
       tr.append(tdToken, tdDetail, tdBits);
       tbody.appendChild(tr);
     }
+
+    // variante îmbunătățite (cererea rulează separat, ca să nu încetinească rezultatul de mai sus)
+    if (a.length === 0) $('imp-box').hidden = true;
+    else loadImprovements(password, mine);
   } catch (e) {
     if (mine === requestId) setText('val-error', e.message);
   }
+}
+
+async function loadImprovements(password, mine) {
+  try {
+    const data = await api('/api/improve', { password });
+    if (mine !== requestId) return;
+    renderImprovements(data);
+  } catch {
+    if (mine === requestId) $('imp-box').hidden = true;
+  }
+}
+
+function renderImprovements(data) {
+  const list = $('imp-list');
+  list.replaceChildren();
+  if (!data.variants.length && !data.message) { $('imp-box').hidden = true; return; }
+
+  setText('imp-note', data.message ||
+    'Variante care păstrează baza parolei tale. Caracterele adăugate sau schimbate sunt evidențiate.');
+
+  for (const v of data.variants) {
+    const li = document.createElement('li');
+    li.className = 'variant';
+
+    const head = document.createElement('div');
+    head.className = 'v-head';
+    const name = document.createElement('strong');
+    name.textContent = v.label;
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.dataset.score = v.score;
+    badge.textContent = `${v.scoreLabel} · ${v.bits} biți`;
+    head.append(name, badge);
+
+    const pw = document.createElement('div');
+    pw.className = 'mono pw';
+    for (const part of v.parts) {
+      const span = document.createElement('span');
+      if (part.c) span.className = 'chg';
+      span.textContent = part.t;                 // textContent: fără risc XSS
+      pw.appendChild(span);
+    }
+
+    const changes = document.createElement('ul');
+    changes.className = 'v-changes';
+    for (const text of v.changes) {
+      const item = document.createElement('li');
+      item.textContent = text;
+      changes.appendChild(item);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Copiază';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(v.password);
+        copy.textContent = 'Copiat ✓';
+      } catch {
+        copy.textContent = 'Copiază manual';
+      }
+      setTimeout(() => { copy.textContent = 'Copiază'; }, 1600);
+    });
+    const test = document.createElement('button');
+    test.type = 'button';
+    test.textContent = 'Testează varianta';
+    test.addEventListener('click', () => {
+      $('val-input').value = v.password;
+      validateNow();
+    });
+    actions.append(copy, test);
+
+    li.append(head, pw, changes, actions);
+    list.appendChild(li);
+  }
+  $('imp-box').hidden = false;
 }
 
 // ---------------------------------------------------------------- 3. Hashing

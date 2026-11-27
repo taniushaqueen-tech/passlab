@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PassLab – Generare, validare și hashing de parole</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>PassLab</h1>
+    <p>Aplicație web pentru generarea, validarea și hashing-ul parolelor. Algoritmii rulează în C++ pe server.</p>
+    <p class="notice">Proiect educațional: nu introduce parolele tale reale. Serverul nu stochează și nu înregistrează parolele.</p>
+  </header>
+
+  <main>
+    <!-- ================= 1. GENERATOR ================= -->
+    <section id="generator" aria-labelledby="h-gen">
+      <h2 id="h-gen">1. Generare parolă</h2>
+      <div class="row">
+        <label for="gen-length">Lungime: <output id="gen-length-out">16</output></label>
+        <input type="range" id="gen-length" min="8" max="64" value="16">
+      </div>
+      <fieldset>
+        <legend>Tipuri de caractere</legend>
+        <label><input type="checkbox" id="gen-lower" checked> litere mici</label>
+        <label><input type="checkbox" id="gen-upper" checked> litere mari</label>
+        <label><input type="checkbox" id="gen-digits" checked> cifre</label>
+        <label><input type="checkbox" id="gen-symbols" checked> simboluri</label>
+        <label><input type="checkbox" id="gen-ambiguous"> exclude caractere ambigue (0 O 1 l I |)</label>
+      </fieldset>
+      <button type="button" id="gen-btn">Generează</button>
+      <div class="result mono" id="gen-result" aria-live="polite">—</div>
+      <div class="actions">
+        <button type="button" id="gen-copy" disabled>Copiază</button>
+        <button type="button" id="gen-analyze" disabled>Analizează parola</button>
+        <button type="button" id="gen-hash" disabled>Calculează hash</button>
+      </div>
+      <p id="gen-info" class="muted"></p>
+      <p id="gen-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- ================= 2. VALIDATOR ================= -->
+    <section id="validator" aria-labelledby="h-val">
+      <h2 id="h-val">2. Validare parolă</h2>
+      <div class="row">
+        <label for="val-input">Parola de verificat</label>
+        <input type="password" id="val-input" autocomplete="off" spellcheck="false" maxlength="256">
+        <label class="inline"><input type="checkbox" id="val-toggle"> arată</label>
+      </div>
+
+      <div class="meter" aria-hidden="true"><div id="meter-bar" data-score="0"></div></div>
+      <p><strong id="val-label">Introdu o parolă</strong></p>
+
+      <dl id="val-stats" class="stats">
+        <dt>Lungime</dt><dd id="st-length">—</dd>
+        <dt>Alfabet estimat</dt><dd id="st-pool">—</dd>
+        <dt>Entropie de alfabet</dt><dd id="st-pool-bits">—</dd>
+        <dt>Entropie Shannon</dt><dd id="st-shannon">—</dd>
+        <dt>Complexitate reală (DP)</dt><dd id="st-guess">—</dd>
+      </dl>
+
+      <h3>Timp estimat de spargere</h3>
+      <dl class="stats">
+        <dt>Atac online limitat (~10/s)</dt><dd id="ct-online">—</dd>
+        <dt>Hash lent offline (~10⁴/s)</dt><dd id="ct-slow">—</dd>
+        <dt>Hash rapid offline, GPU (~10¹⁰/s)</dt><dd id="ct-fast">—</dd>
+      </dl>
+
+      <h3>Criterii</h3>
+      <ul id="val-criteria" class="criteria"></ul>
+
+      <h3>Recomandări</h3>
+      <ul id="val-suggestions"></ul>
+
+      <h3>Cum a „văzut” algoritmul parola</h3>
+      <table class="path">
+        <thead><tr><th>Segment</th><th>Tipar</th><th>Biți</th></tr></thead>
+        <tbody id="val-path"></tbody>
+      </table>
+      <p id="val-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- ================= 3. HASHING ================= -->
+    <section id="hashing" aria-labelledby="h-hash">
+      <h2 id="h-hash">3. Hashing parolă</h2>
+      <div class="row">
+        <label for="hash-input">Parola</label>
+        <input type="password" id="hash-input" autocomplete="off" spellcheck="false" maxlength="256">
+        <button type="button" id="hash-btn">Calculează hash (scrypt)</button>
+      </div>
+      <div class="result mono" id="hash-output" aria-live="polite">—</div>
+      <p id="hash-info" class="muted"></p>
+      <p id="hash-error" class="error" role="alert"></p>
+
+      <h3>Verificare față de un hash</h3>
+      <div class="row">
+        <label for="verify-password">Parola</label>
+        <input type="password" id="verify-password" autocomplete="off" spellcheck="false" maxlength="256">
+      </div>
+      <div class="row">
+        <label for="verify-hash">Hash</label>
+        <input type="text" id="verify-hash" class="mono" autocomplete="off" spellcheck="false" maxlength="512">
+        <button type="button" id="verify-btn">Verifică</button>
+      </div>
+      <p id="verify-result" aria-live="polite"></p>
+      <p id="verify-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- ================= ALGORITMI ================= -->
+    <section id="algorithms" aria-labelledby="h-alg">
+      <h2 id="h-alg">Algoritmii folosiți</h2>
+      <table class="path">
+        <thead><tr><th>Etapă</th><th>Algoritm</th><th>Rol</th></tr></thead>
+        <tbody>
+          <tr><td>Generare</td><td>CSPRNG + eșantionare prin respingere</td><td>Caractere aleatoare criptografic sigure, fără bias.</td></tr>
+          <tr><td>Generare</td><td>Metoda greedy</td><td>Întâi se garantează câte un caracter din fiecare clasă, apoi fiecare poziție primește local un caracter admisibil.</td></tr>
+          <tr><td>Validare</td><td>Entropie Shannon</td><td>Măsoară cât de diversă este distribuția caracterelor.</td></tr>
+          <tr><td>Validare</td><td>Programare dinamică</td><td>Găsește descompunerea parolei cu număr minim de încercări (cum ar proceda un atacator).</td></tr>
+          <tr><td>Validare</td><td>Floyd–Warshall</td><td>Distanțe între toate perechile de taste, pentru a detecta mersul pe taste vecine (qwerty, asdf).</td></tr>
+          <tr><td>Validare</td><td>Fibonacci</td><td>Detectează șiruri numerice precum 11235813.</td></tr>
+          <tr><td>Hashing</td><td>scrypt + salt aleator</td><td>Hash lent și intensiv în memorie; același text produce hash-uri diferite.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

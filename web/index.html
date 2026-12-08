@@ -55,7 +55,7 @@
     <a class="brand" href="#top"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>PassLab</a>
     <ul>
       <li><a href="#generator">Generare</a></li>
-      <li><a href="#validator">Testare</a></li>
+      <li><a href="#validator">Validare</a></li>
       <li><a href="#hashing">Hashing</a></li>
     </ul>
   </nav>
@@ -65,7 +65,7 @@
       <h1>Cât de greu se sparge parola ta?</h1>
       <p class="lead">Scrie o parolă și vezi în cât timp ar putea fi spartă. Dacă nu e destul de bună, primești variante mai sigure, construite pe baza ei.</p>
       <div class="cta">
-        <a class="btn primary" href="#validator">Testează-ți parola</a>
+        <a class="btn primary" href="#validator">Validează-ți parola</a>
         <a class="btn ghost" href="#generator">Generează una</a>
       </div>
       <p class="notice">Proiect educațional: nu introduce parolele tale reale. Serverul nu stochează și nu înregistrează parolele.</p>
@@ -177,10 +177,10 @@
 
     <!-- ================= 2. VALIDATOR ================= -->
     <section class="panel" id="validator" aria-labelledby="h-val">
-      <h2 id="h-val"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Testează o parolă</h2>
+      <h2 id="h-val"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Validează o parolă</h2>
       <p class="muted intro">Scrie o parolă (nu una reală) și rezultatul apare imediat. Dacă nu e foarte bună, primești variante care îi păstrează baza, dar o fac mai greu de ghicit.</p>
       <div class="row">
-        <label for="val-input">Parola de testat</label>
+        <label for="val-input">Parola de validat</label>
         <input type="password" id="val-input" autocomplete="off" spellcheck="false" maxlength="256" placeholder="Scrie aici o parolă">
         <label class="inline"><input type="checkbox" id="val-toggle"> arată</label>
       </div>
@@ -235,7 +235,14 @@
       <div class="row">
         <label for="hash-input">Parola</label>
         <input type="password" id="hash-input" autocomplete="off" spellcheck="false" maxlength="256">
-        <button type="button" id="hash-btn">Calculează hash (scrypt)</button>
+      </div>
+      <div class="row">
+        <label for="hash-alg">Algoritm</label>
+        <select id="hash-alg">
+          <option value="argon2id" selected>Argon2id (recomandat)</option>
+          <option value="bcrypt">bcrypt (max. 72 de octeți)</option>
+        </select>
+        <button type="button" id="hash-btn">Calculează hash</button>
       </div>
       <div class="result mono" id="hash-output" aria-live="polite">—</div>
       <p id="hash-info" class="muted"></p>

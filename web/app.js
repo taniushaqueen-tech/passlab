@@ -200,7 +200,7 @@ function renderImprovements(data) {
     });
     const test = document.createElement('button');
     test.type = 'button';
-    test.textContent = 'Testează varianta';
+    test.textContent = 'Validează varianta';
     test.addEventListener('click', () => {
       $('val-input').value = v.password;
       validateNow();
@@ -217,10 +217,10 @@ function renderImprovements(data) {
 $('hash-btn').addEventListener('click', async () => {
   setText('hash-error', '');
   try {
-    const h = await api('/api/hash', { password: $('hash-input').value });
+    const h = await api('/api/hash', { password: $('hash-input').value, algorithm: $('hash-alg').value });
     setText('hash-output', h.hash);
     setText('hash-info',
-      `${h.algorithm} · N=2^${h.logN}, r=${h.r}, p=${h.p} · salt ${h.saltBytes} octeți · hash ${h.hashBytes} octeți · ${h.millis} ms`);
+      `${h.algorithm} · ${h.params} · salt ${h.saltBytes} octeți · hash ${h.hashBytes} octeți · ${h.millis} ms`);
     $('verify-hash').value = h.hash;
   } catch (e) {
     setText('hash-error', e.message);

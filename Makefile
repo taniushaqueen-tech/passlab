@@ -4,7 +4,7 @@ SRC      := src/main.cpp src/generator.cpp src/validator.cpp src/hasher.cpp src/
 HDR      := $(wildcard src/*.hpp)
 
 passlab: $(SRC) $(HDR)
-	$(CXX) $(CXXFLAGS) $(SRC) -o $@ -lcrypto
+	$(CXX) $(CXXFLAGS) $(SRC) -o $@ -lcrypto -lcrypt -largon2
 
 run: passlab
 	./passlab
